@@ -99,9 +99,6 @@ redis-cli ping
 ```
 
 ### Step 5: Run the Application
-
-**You need 4 terminals (or 4 separate command prompts):**
-
 #### Terminal 1: Celery Worker
 ```bash
 venv\Scripts\activate  # Windows
@@ -176,7 +173,7 @@ curl "http://localhost:8000/api/emails/?search=important"
 curl http://localhost:8000/api/fetch-emails/?max_results=50
 ```
 
-## 🧪 Testing
+## Testing
 
 ```bash
 # Run all tests
@@ -217,10 +214,3 @@ Celery is automatically configured to use `solo` pool on Windows to avoid multip
 - Check browser console for WebSocket connection errors
 - Ensure Daphne server is running (or use `runserver` with Channels)
 
-
-## Useful Links
-
-- [Composio Documentation](https://docs.composio.dev/)
-- [Django Documentation](https://docs.djangoproject.com/)
-- [Celery Documentation](https://docs.celeryproject.org/)
-- [Django Channels Documentation](https://channels.readthedocs.io/)
