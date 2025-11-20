@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gmail Emails - Structured View</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .info-bar {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-item strong {
+            color: #495057;
+        }
+
+        .info-item span {
+            color: #6c757d;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-success {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px 30px;
+            margin: 20px 30px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .emails-container {
+            padding: 30px;
+        }
+
+        .email-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .email-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f3f5;
+        }
+
+        .email-subject {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .email-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            flex: 1;
+        }
+
+        .email-from {
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .email-to {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .email-date {
+            color: #868e96;
+            font-size: 0.85em;
+            white-space: nowrap;
+        }
+
+        .email-id {
+            font-size: 0.75em;
+            color: #adb5bd;
+            font-family: 'Courier New', monospace;
+            margin-top: 5px;
+        }
+
+        .email-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .label {
+            background: #e7f3ff;
+            color: #0066cc;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+
+        .label.important {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .label.unread {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .email-body {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid #f1f3f5;
+        }
+
+        .email-body-content {
+            max-height: 300px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            font-size: 0.9em;
+            line-height: 1.6;
+            color: #495057;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .email-body-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .email-body-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .email-body-content::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .email-body-content::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .empty-state svg {
+            width: 100px;
+            height: 100px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state h2 {
+            font-size: 1.5em;
+            margin-bottom: 10px;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 500;
+            color: #495057;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        @media (max-width: 768px) {
+            .email-header {
+                flex-direction: column;
+            }
+
+            .email-date {
+                margin-top: 10px;
+            }
+
+            .info-bar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .control-group {
+                width: 100%;
+            }
+
+            .control-group input,
+            .control-group select {
+                flex: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Gmail Emails</h1>
+            <div class="subtitle">Structured Email View</div>
+        </div>
+
+        {% if error %}
+        <div class="error-message">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="info-bar">
+            <div class="info-item">
+                <strong>Account:</strong>
+                <span>{{ account_name|default:"Unknown" }} ({{ account_id|default:"N/A" }})</span>
+            </div>
+            <div class="info-item">
+                <strong>Total Emails:</strong>
+                <span class="badge badge-success" id="email-count">{{ count }}</span>
+            </div>
+            {% if query %}
+            <div class="info-item">
+                <strong>Search:</strong>
+                <span>{{ query }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <strong>Source:</strong>
+                <span>Database (Updated by Celery)</span>
+            </div>
+            <div class="info-item">
+                <strong>Last Updated:</strong>
+                <span id="last-updated">Just now</span>
+            </div>
+            <div class="info-item" id="ws-status">
+                <strong>WebSocket:</strong>
+                <span id="ws-status-text">Connecting...</span>
+            </div>
+            <div class="info-item">
+                <button id="refresh-btn" class="btn btn-primary" onclick="refreshPage()" style="padding: 8px 16px; font-size: 0.9em;">
+                    🔄 Refresh
+                </button>
+                <label style="margin-left: 10px; font-size: 0.9em;">
+                    <input type="checkbox" id="auto-refresh" checked style="margin-right: 5px;">
+                    Real-time updates (WebSocket)
+                </label>
+            </div>
+        </div>
+
+        <div class="controls">
+            <form method="GET" action="/api/view-emails/" style="display: flex; gap: 15px; flex-wrap: wrap; align-items: center; width: 100%;">
+                <div class="control-group">
+                    <label for="max_results">Max Results:</label>
+                    <input type="number" id="max_results" name="max_results" value="{{ max_results|default:50 }}" min="1" max="500">
+                </div>
+                <div class="control-group" style="flex: 1;">
+                    <label for="query">Search:</label>
+                    <input type="text" id="query" name="query" value="{{ query|default:'' }}" placeholder="Search in subject, from, to, body..." style="flex: 1;">
+                </div>
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="/api/view-emails/" class="btn btn-secondary">Clear</a>
+            </form>
+            <div style="margin-top: 10px; font-size: 0.85em; color: #6c757d;">
+                <strong>Note:</strong> Emails are fetched by Celery every 60 seconds. This page uses WebSocket for real-time updates - new emails appear instantly!
+            </div>
+        </div>
+
+        <div class="emails-container">
+            {% if emails %}
+                {% for email in emails %}
+                <div class="email-card">
+                    <div class="email-header">
+                        <div class="email-meta" style="flex: 1;">
+                            <div class="email-subject">{{ email.subject|default:"(No Subject)" }}</div>
+                            <div class="email-from">From: {{ email.from_email|default:"Unknown" }}</div>
+                            <div class="email-to">To: {{ email.to_email|default:"Unknown" }}</div>
+                            <div class="email-date">📅 {{ email.date|default:"Unknown date" }}</div>
+                            <div class="email-id">ID: {{ email.gmail_id|default:"N/A" }} | Thread: {{ email.thread_id|default:"N/A" }}</div>
+                        </div>
+                    </div>
+
+                    {% if email.labels %}
+                    <div class="email-labels">
+                        {% for label in email.labels %}
+                        <span class="label {% if label == 'IMPORTANT' %}important{% elif label == 'UNREAD' %}unread{% endif %}">
+                            {{ label }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if email.snippet %}
+                    <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 6px; font-size: 0.9em; color: #856404;">
+                        <strong>Snippet:</strong> {{ email.snippet }}
+                    </div>
+                    {% endif %}
+
+                    {% if email.body %}
+                    <div class="email-body">
+                        <strong style="color: #495057; margin-bottom: 10px; display: block;">Body:</strong>
+                        <div class="email-body-content">{{ email.body|truncatewords:200 }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
+                    <h2>No emails found</h2>
+                    <p>Try adjusting your search query or check if there are emails in your inbox.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // WebSocket connection for real-time updates
+        let emailSocket = null;
+        let reconnectAttempts = 0;
+        const maxReconnectAttempts = 5;
+        let lastEmailCount = parseInt("{{ total_emails_in_db|default:'0' }}");
+
+        // Initialize WebSocket on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const autoRefreshCheckbox = document.getElementById('auto-refresh');
+            
+            // Connect WebSocket if auto-refresh is enabled
+            if (autoRefreshCheckbox && autoRefreshCheckbox.checked) {
+                connectWebSocket();
+            }
+
+            // Toggle WebSocket when checkbox changes
+            autoRefreshCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    connectWebSocket();
+                } else {
+                    disconnectWebSocket();
+                }
+            });
+
+            // Update last updated time
+            updateLastUpdated();
+        });
+
+        function connectWebSocket() {
+            // Close existing connection if any
+            if (emailSocket && emailSocket.readyState === WebSocket.OPEN) {
+                return;
+            }
+
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws/emails/`;
+            
+            updateWebSocketStatus('connecting', 'Connecting...');
+            emailSocket = new WebSocket(wsUrl);
+            
+            emailSocket.onopen = function(e) {
+                reconnectAttempts = 0;
+                updateWebSocketStatus('connected', '🟢 Connected');
+                updateLastUpdated();
+            };
+            
+            emailSocket.onmessage = function(e) {
+                try {
+                    const data = JSON.parse(e.data);
+                    handleWebSocketMessage(data);
+                } catch (error) {
+                    console.error('Error parsing WebSocket message:', error);
+                }
+            };
+            
+            emailSocket.onerror = function(e) {
+                console.error('WebSocket error:', e);
+                updateWebSocketStatus('error', '⚠️ Error');
+            };
+            
+            emailSocket.onclose = function(e) {
+                updateWebSocketStatus('disconnected', '🔴 Disconnected');
+                
+                // Attempt to reconnect if auto-refresh is still enabled
+                const autoRefreshCheckbox = document.getElementById('auto-refresh');
+                if (autoRefreshCheckbox && autoRefreshCheckbox.checked && reconnectAttempts < maxReconnectAttempts) {
+                    reconnectAttempts++;
+                    setTimeout(connectWebSocket, 3000 * reconnectAttempts);
+                }
+            };
+        }
+
+        function disconnectWebSocket() {
+            if (emailSocket) {
+                emailSocket.close();
+                emailSocket = null;
+            }
+            updateWebSocketStatus('disconnected', '🔴 Disconnected');
+            }
+
+        function handleWebSocketMessage(data) {
+            switch(data.type) {
+                case 'connection':
+                    if (data.email_count !== undefined) {
+                        document.getElementById('email-count').textContent = data.email_count;
+                        lastEmailCount = data.email_count;
+                    }
+                    updateLastUpdated();
+                    break;
+                    
+                case 'new_email':
+                    // Show notification for new email
+                    showNewEmailNotification(data.email);
+                    // Update email count
+                    if (data.count !== undefined) {
+                        document.getElementById('email-count').textContent = data.count;
+                        lastEmailCount = data.count;
+                    }
+                    // Refresh the page after a short delay to show new email
+                    setTimeout(refreshPage, 2000);
+                    break;
+                    
+                case 'email_count_update':
+                    // Update email count
+                    document.getElementById('email-count').textContent = data.count;
+                    lastEmailCount = data.count;
+                    // Show update notification
+                    if (data.created > 0 || data.updated > 0) {
+                        showUpdateNotification(data.created, data.updated);
+                        // Refresh page after a short delay to show new emails
+                        setTimeout(refreshPage, 2000);
+                    }
+                    updateLastUpdated();
+                    break;
+                    
+                case 'email_count':
+                    // Response to get_count request
+                    document.getElementById('email-count').textContent = data.count;
+                    lastEmailCount = data.count;
+                    break;
+                    
+                case 'pong':
+                    // WebSocket is alive
+                    break;
+            }
+        }
+
+        function showNewEmailNotification(email) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = 'new-email-notification';
+            notification.innerHTML = `
+                <strong>📧 New Email!</strong><br>
+                <strong>From:</strong> ${email.from_email || 'Unknown'}<br>
+                <strong>Subject:</strong> ${email.subject || '(No Subject)'}
+            `;
+            
+            // Insert at top of container
+            const container = document.querySelector('.container');
+            if (container) {
+                container.insertBefore(notification, container.firstChild);
+            }
+            
+            // Remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        function showUpdateNotification(created, updated) {
+            const message = `📧 ${created} new email(s), ${updated} updated`;
+            const notification = document.createElement('div');
+            notification.className = 'update-notification';
+            notification.textContent = message;
+            
+            const container = document.querySelector('.container');
+            if (container) {
+                container.insertBefore(notification, container.firstChild);
+            }
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        function updateWebSocketStatus(status, text) {
+            const statusElement = document.getElementById('ws-status-text');
+            if (statusElement) {
+                statusElement.textContent = text;
+            }
+        }
+
+        function refreshPage() {
+            const refreshBtn = document.getElementById('refresh-btn');
+            if (refreshBtn) {
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = '🔄 Refreshing...';
+            }
+            
+            // Reload the page, preserving query parameters
+            window.location.reload();
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            const lastUpdatedElement = document.getElementById('last-updated');
+            if (lastUpdatedElement) {
+                lastUpdatedElement.textContent = `Last update: ${timeString}`;
+            }
+        }
+
+        // Clean up on page unload
+        window.addEventListener('beforeunload', function() {
+            disconnectWebSocket();
+        });
+    </script>
+
+    <style>
+        .new-email-indicator {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin: 10px 30px;
+            display: none;
+            border-left: 4px solid #28a745;
+        }
+
+        .new-email-notification {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin: 10px 30px;
+            border-left: 4px solid #28a745;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .update-notification {
+            background: #fff3cd;
+            color: #856404;
+            padding: 10px 20px;
+            border-radius: 8px;
+            margin: 10px 30px;
+            border-left: 4px solid #ffc107;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        #refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #ws-status {
+            font-size: 0.9em;
+        }
+
+        #ws-status-text {
+            color: #6c757d;
+        }
+    </style>
+</body>
+</html>
+

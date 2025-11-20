@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stored Emails - List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .info-bar {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .controls {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .control-form {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .control-group label {
+            font-weight: 500;
+            color: #495057;
+            white-space: nowrap;
+        }
+
+        .control-group input,
+        .control-group select {
+            padding: 8px 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .emails-container {
+            padding: 30px;
+        }
+
+        .email-card {
+            background: white;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+        }
+
+        .email-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .email-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .email-subject {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 8px;
+            word-break: break-word;
+        }
+
+        .email-meta {
+            flex: 1;
+        }
+
+        .email-from {
+            color: #495057;
+            font-weight: 500;
+        }
+
+        .email-to {
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .email-date {
+            color: #868e96;
+            font-size: 0.85em;
+            margin-top: 5px;
+        }
+
+        .email-snippet {
+            margin-top: 15px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            color: #6c757d;
+            font-size: 0.9em;
+        }
+
+        .email-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .label {
+            background: #e7f3ff;
+            color: #0066cc;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+
+        .label.important {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .label.unread {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            padding: 20px;
+        }
+
+        .pagination a,
+        .pagination span {
+            padding: 8px 16px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #495057;
+        }
+
+        .pagination .current {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .pagination a:hover {
+            background: #f8f9fa;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #6c757d;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px 30px;
+            margin: 20px 30px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+        }
+
+        .nav-links {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            gap: 15px;
+        }
+
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .refresh-status {
+            font-size: 0.85em;
+            color: #6c757d;
+        }
+
+        #refresh-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .new-email-indicator {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px 20px;
+            border-radius: 6px;
+            margin: 10px 30px;
+            display: none;
+            border-left: 4px solid #28a745;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Stored Emails</h1>
+            <div class="subtitle">Emails saved in database</div>
+        </div>
+
+        <div class="nav-links">
+            <a href="/api/connect/">Connect Gmail</a>
+            <a href="/api/view-emails/">View Live Emails</a>
+            <a href="/api/emails-list/">Stored Emails</a>
+        </div>
+
+        <div id="new-email-indicator" class="new-email-indicator">
+            <strong>🆕 New emails available!</strong> Page will refresh automatically...
+        </div>
+
+        {% if error %}
+        <div class="error-message">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="info-bar">
+            <div>
+                <strong>Total Emails:</strong> <span id="email-count">{{ paginator.count|default:0 }}</span>
+            </div>
+            <div>
+                <strong>Page:</strong> {{ page_obj.number }} of {{ paginator.num_pages|default:1 }}
+            </div>
+            <div>
+                <strong>Last Updated:</strong> <span id="last-updated">Just now</span>
+            </div>
+            <div>
+                <button id="fetch-btn" class="btn btn-primary" onclick="triggerFetch()" style="padding: 8px 16px; font-size: 0.9em; margin-right: 10px;">
+                    📥 Fetch New Emails
+                </button>
+                <button id="refresh-btn" class="btn btn-primary" onclick="refreshPage()" style="padding: 8px 16px; font-size: 0.9em;">
+                    🔄 Refresh Page
+                </button>
+                <label style="margin-left: 10px; font-size: 0.9em;">
+                    <input type="checkbox" id="auto-refresh" checked style="margin-right: 5px;">
+                    Auto-refresh (30s)
+                </label>
+            </div>
+        </div>
+
+        <div class="controls">
+            <form method="GET" action="/api/emails-list/" class="control-form">
+                <div class="control-group">
+                    <label for="search">Search:</label>
+                    <input type="text" id="search" name="search" value="{{ search|default:'' }}" placeholder="Search emails...">
+                </div>
+                <div class="control-group">
+                    <label for="from_email">From:</label>
+                    <input type="text" id="from_email" name="from_email" value="{{ from_email|default:'' }}" placeholder="Sender email">
+                </div>
+                <div class="control-group">
+                    <label for="label">Label:</label>
+                    <select id="label" name="label">
+                        <option value="">All Labels</option>
+                        <option value="UNREAD" {% if label == 'UNREAD' %}selected{% endif %}>UNREAD</option>
+                        <option value="IMPORTANT" {% if label == 'IMPORTANT' %}selected{% endif %}>IMPORTANT</option>
+                        <option value="INBOX" {% if label == 'INBOX' %}selected{% endif %}>INBOX</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a href="/api/emails-list/" class="btn btn-secondary">Clear</a>
+            </form>
+        </div>
+
+        <div class="emails-container">
+            {% if emails %}
+                {% for email in emails %}
+                <a href="/api/emails-list/{{ email.id }}/" style="text-decoration: none; color: inherit;">
+                <div class="email-card">
+                    <div class="email-header">
+                        <div class="email-meta">
+                            <div class="email-subject">{{ email.subject|default:"(No Subject)" }}</div>
+                            <div class="email-from">From: {{ email.from_email|default:"Unknown" }}</div>
+                            <div class="email-to">To: {{ email.to_email|default:"Unknown" }}</div>
+                            <div class="email-date">📅 {{ email.date|date:"F d, Y H:i"|default:"Unknown date" }}</div>
+                        </div>
+                    </div>
+
+                    {% if email.labels %}
+                    <div class="email-labels">
+                        {% for label in email.labels %}
+                        <span class="label {% if label == 'IMPORTANT' %}important{% elif label == 'UNREAD' %}unread{% endif %}">
+                            {{ label }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if email.snippet %}
+                    <div class="email-snippet">
+                        {{ email.snippet|truncatewords:30 }}
+                    </div>
+                    {% endif %}
+                </div>
+                </a>
+                {% endfor %}
+
+                {% if paginator.num_pages > 1 %}
+                <div class="pagination">
+                    {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}{% if search %}&search={{ search }}{% endif %}{% if from_email %}&from_email={{ from_email }}{% endif %}{% if label %}&label={{ label }}{% endif %}">Previous</a>
+                    {% endif %}
+
+                    <span class="current">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if search %}&search={{ search }}{% endif %}{% if from_email %}&from_email={{ from_email }}{% endif %}{% if label %}&label={{ label }}{% endif %}">Next</a>
+                    {% endif %}
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="empty-state">
+                    <h2>No emails found</h2>
+                    <p>Try fetching emails first using the management command:</p>
+                    <p><code>python manage.py fetch_emails</code></p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        let autoRefreshInterval = null;
+        let lastEmailCount = parseInt("{{ total_emails_in_db|default:'0' }}");
+        let refreshCountdown = 30;
+        let countdownInterval = null;
+
+        // Initialize auto-refresh
+    </script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const autoRefreshCheckbox = document.getElementById('auto-refresh');
+            
+            // Start auto-refresh if enabled
+            if (autoRefreshCheckbox.checked) {
+                startAutoRefresh();
+            }
+
+            // Toggle auto-refresh
+            autoRefreshCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    startAutoRefresh();
+                } else {
+                    stopAutoRefresh();
+                }
+            });
+
+            // Update last updated time
+            updateLastUpdated();
+        });
+
+        function startAutoRefresh() {
+            // Clear existing interval
+            stopAutoRefresh();
+            
+            // Refresh every 30 seconds
+            autoRefreshInterval = setInterval(function() {
+                checkForNewEmails();
+            }, 30000); // 30 seconds
+
+            // Start countdown display
+            startCountdown();
+        }
+
+        function stopAutoRefresh() {
+            if (autoRefreshInterval) {
+                clearInterval(autoRefreshInterval);
+                autoRefreshInterval = null;
+            }
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+                countdownInterval = null;
+            }
+            document.getElementById('last-updated').textContent = 'Auto-refresh disabled';
+        }
+
+        function startCountdown() {
+            refreshCountdown = 30;
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+            countdownInterval = setInterval(function() {
+                refreshCountdown--;
+                if (refreshCountdown > 0) {
+                    document.getElementById('last-updated').textContent = 
+                        `Refreshing in ${refreshCountdown}s`;
+                } else {
+                    refreshCountdown = 30;
+                }
+            }, 1000);
+        }
+
+        function checkForNewEmails() {
+            // Fetch current email count from API
+            fetch('/api/emails/?per_page=1')
+                .then(response => response.json())
+                .then(data => {
+                    const currentCount = data.count || 0;
+                    
+                    if (currentCount > lastEmailCount) {
+                        // New emails detected!
+                        const newCount = currentCount - lastEmailCount;
+                        showNewEmailIndicator(newCount);
+                        
+                        // Refresh page after a short delay
+                        setTimeout(function() {
+                            refreshPage();
+                        }, 2000);
+                    } else {
+                        // No new emails, just update the count silently
+                        document.getElementById('email-count').textContent = currentCount;
+                        lastEmailCount = currentCount;
+                        updateLastUpdated();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error checking for new emails:', error);
+                });
+        }
+
+        function showNewEmailIndicator(newCount) {
+            const indicator = document.getElementById('new-email-indicator');
+            indicator.innerHTML = `<strong>🆕 ${newCount} new email(s) available!</strong> Refreshing page...`;
+            indicator.style.display = 'block';
+        }
+
+        function triggerFetch() {
+            const fetchBtn = document.getElementById('fetch-btn');
+            fetchBtn.disabled = true;
+            fetchBtn.textContent = '📥 Fetching...';
+            
+            // Trigger Celery task to fetch emails
+            fetch('/api/emails-list/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    fetchBtn.textContent = '✅ Fetching...';
+                    // Wait a bit then refresh page
+                    setTimeout(function() {
+                        refreshPage();
+                    }, 3000);
+                } else {
+                    fetchBtn.textContent = '❌ Error';
+                    alert('Error: ' + (data.error || 'Unknown error'));
+                    fetchBtn.disabled = false;
+                    fetchBtn.textContent = '📥 Fetch New Emails';
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                fetchBtn.textContent = '❌ Error';
+                alert('Error triggering fetch: ' + error.message);
+                fetchBtn.disabled = false;
+                fetchBtn.textContent = '📥 Fetch New Emails';
+            });
+        }
+
+        function refreshPage() {
+            const refreshBtn = document.getElementById('refresh-btn');
+            refreshBtn.disabled = true;
+            refreshBtn.textContent = '🔄 Refreshing...';
+            
+            // Reload the page, preserving query parameters
+            window.location.reload();
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function updateLastUpdated() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString();
+            if (!countdownInterval) {
+                document.getElementById('last-updated').textContent = 
+                    `Last checked: ${timeString}`;
+            }
+        }
+    </script>
+</body>
+</html>
+

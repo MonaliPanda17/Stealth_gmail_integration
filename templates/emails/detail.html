@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Detail</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .nav-links {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .nav-links a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 500;
+            margin-right: 20px;
+        }
+
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+
+        .email-content {
+            padding: 30px;
+        }
+
+        .email-subject {
+            font-size: 1.8em;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f1f3f5;
+        }
+
+        .email-meta {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .meta-row {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .meta-row:last-child {
+            border-bottom: none;
+        }
+
+        .meta-label {
+            font-weight: 600;
+            color: #495057;
+            width: 150px;
+            flex-shrink: 0;
+        }
+
+        .meta-value {
+            color: #6c757d;
+            flex: 1;
+        }
+
+        .email-labels {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .label {
+            background: #e7f3ff;
+            color: #0066cc;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: 500;
+        }
+
+        .label.important {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .label.unread {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .email-body {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 2px solid #f1f3f5;
+        }
+
+        .email-body-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            line-height: 1.8;
+            color: #495057;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .email-body-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .email-body-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .email-body-content::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+
+        .email-body-content::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 20px 30px;
+            margin: 20px 30px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Email Detail</h1>
+        </div>
+
+        <div class="nav-links">
+            <a href="/api/emails-list/">← Back to List</a>
+            <a href="/api/view-emails/">View Live Emails</a>
+            <a href="/api/connect/">Connect Gmail</a>
+        </div>
+
+        {% if error %}
+        <div class="error-message">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% elif email %}
+        <div class="email-content">
+            <div class="email-subject">{{ email.subject|default:"(No Subject)" }}</div>
+
+            <div class="email-meta">
+                <div class="meta-row">
+                    <span class="meta-label">From:</span>
+                    <span class="meta-value">{{ email.from_email|default:"Unknown" }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">To:</span>
+                    <span class="meta-value">{{ email.to_email|default:"Unknown" }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Date:</span>
+                    <span class="meta-value">{{ email.date|date:"F d, Y H:i"|default:"Unknown" }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Gmail ID:</span>
+                    <span class="meta-value" style="font-family: monospace; font-size: 0.9em;">{{ email.gmail_id|default:"N/A" }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Thread ID:</span>
+                    <span class="meta-value" style="font-family: monospace; font-size: 0.9em;">{{ email.thread_id|default:"N/A" }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Account ID:</span>
+                    <span class="meta-value" style="font-family: monospace; font-size: 0.9em;">{{ email.connected_account_id|default:"N/A" }}</span>
+                </div>
+                {% if email.labels %}
+                <div class="meta-row">
+                    <span class="meta-label">Labels:</span>
+                    <span class="meta-value">
+                        <div class="email-labels">
+                            {% for label in email.labels %}
+                            <span class="label {% if label == 'IMPORTANT' %}important{% elif label == 'UNREAD' %}unread{% endif %}">
+                                {{ label }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                    </span>
+                </div>
+                {% endif %}
+                <div class="meta-row">
+                    <span class="meta-label">Stored:</span>
+                    <span class="meta-value">{{ email.created_at|date:"F d, Y H:i"|default:"Unknown" }}</span>
+                </div>
+                <div class="meta-row">
+                    <span class="meta-label">Last Updated:</span>
+                    <span class="meta-value">{{ email.updated_at|date:"F d, Y H:i"|default:"Unknown" }}</span>
+                </div>
+            </div>
+
+            {% if email.snippet %}
+            <div style="background: #fff3cd; padding: 15px; border-radius: 8px; margin-bottom: 20px; color: #856404;">
+                <strong>Snippet:</strong> {{ email.snippet }}
+            </div>
+            {% endif %}
+
+            {% if email.body %}
+            <div class="email-body">
+                <h2 style="margin-bottom: 15px; color: #495057;">Body:</h2>
+                <div class="email-body-content">{{ email.body }}</div>
+            </div>
+            {% else %}
+            <div class="email-body">
+                <p style="color: #6c757d; font-style: italic;">No body content available.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div class="error-message">
+            <strong>Error:</strong> Email not found.
+        </div>
+        {% endif %}
+    </div>
+</body>
+</html>
+
